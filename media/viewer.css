@@ -1,0 +1,614 @@
+/* Colours come only from VS Code theme variables, so light, dark and high
+   contrast all work. Monospace marks values read from the product. */
+
+:root {
+  --edge: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+  --muted: var(--vscode-descriptionForeground);
+  --data: var(--vscode-editor-font-family, monospace);
+  --radius: 4px;
+  --key-width: 17rem; /* label tree: the key column at the top level */
+  --indent: 22px; /* label tree: one level of nesting */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 1.5;
+}
+
+main {
+  max-width: 1200px;
+  padding: 18px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* ---------- loading, errors, notices ---------- */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* The loading dot. */
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status::before { animation: none; opacity: 0.6; }
+}
+
+.notice {
+  margin: 0;
+  color: var(--muted);
+}
+
+.error {
+  margin: 0;
+  border-left: 2px solid var(--vscode-editorError-foreground);
+  padding: 8px 16px;
+  white-space: pre-wrap;
+  background: var(--vscode-textBlockQuote-background);
+  font-family: var(--data);
+  font-size: 0.9em;
+}
+
+/* ---------- buttons ---------- */
+
+button {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: var(--radius);
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button.active {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+/* ---------- header: what the product is ---------- */
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filename {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.badge,
+.count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius);
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+}
+
+/* One box: what the product is, then the files it is made of. */
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--vscode-sideBar-background, var(--vscode-editorWidget-background));
+  border: var(--edge);
+  border-radius: 6px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+
+.facts > .fact {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.factlabel {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.factvalue {
+  font-family: var(--data);
+  font-size: 0.96em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- the files and the objects inside them ---------- */
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fileshead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px;
+  border: 1px solid var(--vscode-input-border, rgba(128, 128, 128, 0.45));
+  border-radius: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.filelist,
+.objects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.filelist {
+  --name-width: 30rem;
+  container-type: inline-size;
+  font-family: var(--data);
+  font-size: 12.5px;
+  line-height: 26px;
+}
+
+/* Objects hang from a guide line under their file. */
+.objects {
+  margin-left: 7px;
+  padding-left: 21px;
+  border-left: 1px solid var(--vscode-tree-indentGuidesStroke, rgba(128, 128, 128, 0.35));
+}
+
+/* Icon, name, detail; names line up at both levels. */
+.filerow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, var(--name-width)) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.filerow.object {
+  grid-template-columns: 16px minmax(0, calc(var(--name-width) - 29px)) minmax(0, 1fr);
+}
+
+.filerow .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.filerow .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filerow .detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+  font-family: var(--vscode-font-family);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Too narrow for a name and its details side by side: the details go under the name. */
+@container (max-width: 54rem) {
+  .filerow,
+  .filerow.object {
+    grid-template-columns: 16px minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .filerow .detail {
+    grid-column: 2;
+  }
+}
+
+.flag {
+  font-size: 11px;
+  line-height: 18px;
+  padding: 0 8px;
+  border: 1px solid var(--vscode-focusBorder);
+  border-radius: 9px;
+  color: var(--vscode-textLink-foreground);
+  white-space: nowrap;
+}
+
+.flag.bad {
+  border-color: var(--vscode-editorError-foreground);
+  color: var(--vscode-editorError-foreground);
+}
+
+/* ---------- image ---------- */
+
+section.image {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pair {
+  display: flex;
+}
+
+.pair button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.pair button:last-child {
+  border-left: none;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.iconbutton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconbutton .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.percent {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--data);
+  font-size: 12px;
+}
+
+.hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.bandtabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* A faint checker shows where the frame ends. */
+.viewport {
+  height: clamp(240px, 62vh, 900px);
+  overflow: auto;
+  border: var(--edge);
+  border-radius: 6px;
+  background: repeating-conic-gradient(rgba(128, 128, 128, 0.07) 0% 25%, transparent 0% 50%)
+    0 0 / 16px 16px var(--vscode-sideBar-background, var(--vscode-editorWidget-background));
+}
+
+.viewport.pannable {
+  cursor: grab;
+}
+
+.viewport.dragging {
+  cursor: grabbing;
+}
+
+/* Centred while smaller than the viewport, scrollable from its edge once larger. */
+.stage {
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pixels left out of the stretch are transparent, and a stronger checker
+   shows through them, so they never pass for dark or bright data. */
+.stage img {
+  display: block;
+  background: repeating-conic-gradient(rgba(128, 128, 128, 0.5) 0% 25%, transparent 0% 50%)
+    0 0 / 16px 16px;
+}
+
+.stage img.pixels {
+  image-rendering: pixelated;
+}
+
+.readout,
+.stretch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.about {
+  color: var(--muted);
+}
+
+.label {
+  color: var(--muted);
+}
+
+.value {
+  font-family: var(--data);
+}
+
+.stretch .value,
+.about .value {
+  color: var(--vscode-foreground);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.caveat {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.caveat .icon {
+  margin-top: 2px;
+  color: var(--vscode-editorInfo-foreground);
+}
+
+/* ---------- tabs: label, tables, notes ---------- */
+
+section.panels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  border-bottom: var(--edge);
+}
+
+.tabs button {
+  font-size: 13px;
+  padding: 0 0 7px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--vscode-panelTitle-inactiveForeground, var(--muted));
+}
+
+.tabs button.active {
+  color: var(--vscode-panelTitle-activeForeground, var(--vscode-foreground));
+  border-bottom-color: var(--vscode-panelTitle-activeBorder, var(--vscode-focusBorder));
+}
+
+.count {
+  border-radius: 8px;
+  padding: 0 6px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  margin-bottom: 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: var(--radius);
+  background: var(--vscode-input-background);
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--vscode-focusBorder);
+}
+
+.search .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--vscode-input-foreground);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.search input::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+
+.tree {
+  font-family: var(--data);
+  font-size: 12.5px;
+  line-height: 24px;
+}
+
+details.node > summary,
+details.array > summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.children {
+  margin-left: 7px;
+  padding-left: 14px;
+  border-left: 1px solid var(--vscode-tree-indentGuidesStroke, rgba(128, 128, 128, 0.35));
+}
+
+/* Key and value columns; the key column narrows as rows nest, so the
+   values line up at every level. */
+.row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, max(6rem, calc(var(--key-width) - var(--depth, 0) * var(--indent))))
+    minmax(0, 1fr);
+  gap: 16px;
+}
+
+.row .key {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.row .value {
+  overflow-wrap: anywhere;
+}
+
+details.array > summary {
+  color: var(--muted);
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.tablewrap {
+  overflow: auto;
+  max-height: 45vh;
+  margin-bottom: 16px;
+  border: var(--edge);
+}
+
+.tablewrap table {
+  border-collapse: collapse;
+  font-family: var(--data);
+  font-size: 12px;
+  width: 100%;
+}
+
+.tablewrap th,
+.tablewrap td {
+  border-bottom: var(--edge);
+  border-right: var(--edge);
+  padding: 2px 8px;
+  text-align: left;
+  white-space: nowrap;
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tablewrap th {
+  background: var(--vscode-sideBar-background, var(--vscode-editorWidget-background));
+  position: sticky;
+  top: 0;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  padding-left: 8px;
+  border-left: 2px solid var(--vscode-panel-border);
+}

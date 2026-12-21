@@ -1,0 +1,16 @@
+.vscode/**
+.github/**
+src/**
+tests/**
+node_modules/**
+tsconfig.json
+.gitignore
+**/*.map
+samples/**
+docs/**
+tools/**
+*.vsix
+**/__pycache__/**
+*.png
+!media/*.png
+.nvmrc

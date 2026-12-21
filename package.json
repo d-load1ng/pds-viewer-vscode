@@ -1,0 +1,146 @@
+{
+  "name": "pds-viewer",
+  "displayName": "PDS Viewer: PDS3 and PDS4 Products",
+  "description": "View PDS3 and PDS4 Planetary Data Products (NASA PDS, ESA PSA) in VS Code.",
+  "version": "0.1.0",
+  "publisher": "nicola-maria-dangelo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/d-load1ng/pds-viewer-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/d-load1ng/pds-viewer-vscode/issues"
+  },
+  "homepage": "https://github.com/d-load1ng/pds-viewer-vscode#readme",
+  "qna": false,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Data Science"
+  ],
+  "keywords": [
+    "PDS",
+    "PDS3",
+    "PDS4",
+    "Planetary Data System",
+    "Planetary Science Archive",
+    "PSA",
+    "NASA",
+    "ESA",
+    "planetary science",
+    "planetary data",
+    "space science",
+    "image viewer",
+    "pdr"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onCustomEditor:pdsViewer.viewer"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "pdsViewer.viewer",
+        "displayName": "PDS Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.lbl"
+          },
+          {
+            "filenamePattern": "*.LBL"
+          },
+          {
+            "filenamePattern": "*.img"
+          },
+          {
+            "filenamePattern": "*.IMG"
+          },
+          {
+            "filenamePattern": "*.xml"
+          },
+          {
+            "filenamePattern": "*.XML"
+          },
+          {
+            "filenamePattern": "*.lblx"
+          },
+          {
+            "filenamePattern": "*.LBLX"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "pdsViewer.open",
+        "title": "Open in PDS Viewer",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "pdsViewer.open",
+          "when": "!explorerResourceIsFolder && resourceExtname =~ /^\\.(img|lbl|xml|lblx)$/i",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "pdsViewer.open",
+          "when": "resourceExtname =~ /^\\.(lbl|lblx)$/i && !activeCustomEditorId",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pdsViewer.open",
+          "when": "resourceExtname =~ /^\\.(img|lbl|xml|lblx)$/i"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PDS Viewer",
+      "properties": {
+        "pdsViewer.pythonPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Python that runs the reader, with `pdr`, `pillow` and `astropy` installed. Empty uses `python3` (`python` on Windows)."
+        },
+        "pdsViewer.timeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "description": "Seconds to wait for a product to be read."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#16294a",
+    "theme": "dark"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Products open in Restricted Mode too. A pythonPath set in the folder's own settings is ignored until you trust the folder.",
+      "restrictedConfigurations": [
+        "pdsViewer.pythonPath"
+      ]
+    }
+  }
+}
